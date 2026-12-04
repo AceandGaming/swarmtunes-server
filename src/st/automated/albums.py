@@ -53,15 +53,12 @@ def update_albums(db: Session):
 
     by_disc: dict[int, list[Song]] = defaultdict(list)
     by_date: dict[datetime, list[Song]] = defaultdict(list)
-    by_date_ep: dict[datetime, list[Song]] = defaultdict(list)
 
     for song in songs:
         if song.disc:
             by_disc[song.disc].append(song)
 
-        if song.type == SongType.ORIGINAL:
-            by_date_ep[song.date_released].append(song)
-        else:
+        if song.type != SongType.ORIGINAL:
             by_date[song.date_released].append(song)
 
     for date in list(by_date.keys()):
@@ -94,38 +91,6 @@ def update_albums(db: Session):
             album = Album(
                 type=AlbumType.SETLIST,
                 title=create_setlist_title(date, songs),
-                date=date,
-                songs=songs,
-            )
-            db.add(album)
-            log.debug(
-                f"Creating album {album.title} with {len(album.songs)} songs."
-            )
-
-        album.last_updated = datetime.now(timezone.utc)
-
-    for date, songs in by_date_ep.items():
-        album = (
-            album_service.query()
-            .filter(Album.type == AlbumType.EP, Album.date == date)
-            .first()
-        )
-
-        title = songs[0].title if len(songs) == 1 else "EP"
-
-        if album:
-            if {song.id for song in album.songs} == {song.id for song in songs}:
-                continue
-
-            album.title = title
-            album.songs = songs
-            log.debug(
-                f"Updating album {album.title} with {len(album.songs)} songs."
-            )
-        else:
-            album = Album(
-                type=AlbumType.EP,
-                title=title,
                 date=date,
                 songs=songs,
             )
