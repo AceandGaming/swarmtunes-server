@@ -56,8 +56,8 @@ def upgrade() -> None:
         sa.Column(
             "user_order",
             sa.Integer(),
-            nullable=False,
-            server_default="0",
+            nullable=True,
+            server_default=sa.null(),
         ),
         sa.Column(
             "role",
@@ -108,8 +108,8 @@ def upgrade() -> None:
         sa.Column(
             "user_order",
             sa.Integer(),
-            nullable=False,
-            server_default="0",
+            nullable=True,
+            server_default=sa.null(),
         ),
     )
 

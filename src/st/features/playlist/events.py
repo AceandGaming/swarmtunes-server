@@ -1,6 +1,7 @@
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from st.database.relationships import PlaylistSong
 from st.features.artwork.collection import get_playlist_artwork
 
 from .playlist import Playlist

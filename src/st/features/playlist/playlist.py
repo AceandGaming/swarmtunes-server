@@ -36,6 +36,7 @@ class Playlist(IDObject):
     songs: Mapped[list[PlaylistSong]] = relationship(
         "PlaylistSong",
         order_by=lambda: (
+            PlaylistSong.user_order.is_(None).asc(),
             PlaylistSong.user_order.asc(),
             PlaylistSong.date_added.desc(),
         ),
@@ -51,6 +52,7 @@ class Playlist(IDObject):
     users: Mapped[list["UserPlaylist"]] = relationship(
         UserPlaylist,
         order_by=lambda: (
+            UserPlaylist.user_order.is_(None).asc(),
             UserPlaylist.user_order.asc(),
             UserPlaylist.date_added.desc(),
         ),

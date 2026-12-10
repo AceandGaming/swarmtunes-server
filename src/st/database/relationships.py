@@ -69,8 +69,8 @@ class PlaylistSong(Base):
     )
     user_order: Mapped[int] = mapped_column(
         Integer,
-        nullable=False,
-        default=0,
+        nullable=True,
+        default=None,
     )
 
     song: Mapped["Song"] = relationship(back_populates="playlists")
@@ -119,8 +119,8 @@ class UserPlaylist(Base):
     )
     user_order: Mapped[int] = mapped_column(
         Integer,
-        nullable=False,
-        default=0,
+        nullable=True,
+        default=None,
     )
     role: Mapped[UserPlaylistRole] = mapped_column(
         StringValueEnum(UserPlaylistRole),
