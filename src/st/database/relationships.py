@@ -116,9 +116,11 @@ class UserPlaylist(Base):
     user = relationship("User", back_populates="playlists")
     playlist = relationship("Playlist", back_populates="users")
 
-    __table_args__ = Index(
-        "uq_user_playlist_owner",
-        "playlist_id",
-        unique=True,
-        sqlite_where=(role == UserPlaylistRole.OWNER),
+    __table_args__ = (
+        Index(
+            "uq_user_playlist_owner",
+            "playlist_id",
+            unique=True,
+            sqlite_where=(role == UserPlaylistRole.OWNER),
+        ),
     )
