@@ -49,7 +49,12 @@ class Playlist(IDObject):
     artworks: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
 
     users: Mapped[list["UserPlaylist"]] = relationship(
-        UserPlaylist, back_populates="playlist"
+        UserPlaylist,
+        order_by=lambda: (
+            UserPlaylist.user_order.desc(),
+            UserPlaylist.date_added.asc(),
+        ),
+        back_populates="playlist",
     )
 
     def add_song(self, song: "Song"):

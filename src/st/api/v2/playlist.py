@@ -4,10 +4,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from st.core.config import get_config
 from st.database.dependencies import get_db
-from st.database.relationships import UserPlaylistRole
+from st.database.relationships import PlaylistSong, UserPlaylistRole
 from st.features.playlist import (
     Playlist,
     create_playlist_service,
@@ -51,6 +52,37 @@ def get_playlists(
         playlists = service.get_of_user(token.user)
 
     return [to_network_v2(item.playlist) for item in playlists]
+
+
+class ReorderPlaylistRequest(BaseModel):
+    order: list[UUID] = []
+
+
+@playlist_router.put("/order")
+def reorder_playlists(
+    req: ReorderPlaylistRequest,
+    token: Token = Depends(auth_required),
+    db=Depends(get_db),
+):
+    service = create_playlist_service(db)
+
+    user_playlists = service.get_of_user(token.user)
+
+    if len(req.order) != len(user_playlists):
+        raise APIException(
+            "PLAYLIST_ORDER_MISMATCH",
+            "Length of order does not match number of playlists",
+            400,
+        )
+    if set(req.order) != {item.playlist.id for item in user_playlists}:
+        raise APIException(
+            "PLAYLIST_ORDER_MISMATCH",
+            "Ids in order does not match ids of playlists",
+            400,
+        )
+
+    for user_playlist in user_playlists:
+        user_playlist.user_order = req.order.index(user_playlist.playlist.id)
 
 
 @playlist_router.get("/{id}")
@@ -121,7 +153,7 @@ def delete_playlist(
 def get_songs(
     id: UUID,
     token: Token = Depends(auth_required),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     service = create_playlist_service(db)
 
@@ -131,12 +163,19 @@ def get_songs(
             "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
         )
 
+    items = (
+        db.query(PlaylistSong)
+        .filter(PlaylistSong.playlist_id == id)
+        .with_entities(PlaylistSong.song_id, PlaylistSong.date_added)
+        .all()
+    )
+
     return [
         {
-            "songId": str(item.song.id),
-            "dateAdded": str(item.date_added),
+            "songId": str(item[0]),
+            "dateAdded": str(item[1]),
         }
-        for item in user_playlist.playlist.songs
+        for item in items
     ]
 
 
@@ -240,6 +279,44 @@ def remove_song(
     user_playlist.playlist.remove_song(song)
 
 
+class PlaylistSongReorderRequest(BaseModel):
+    order: list[UUID]
+
+
+@playlist_router.put("/{id}/songs/order")
+def reorder_playlist(
+    id: UUID,
+    req: PlaylistSongReorderRequest,
+    token: Token = Depends(auth_required),
+    db=Depends(get_db),
+):
+    service = create_playlist_service(db)
+
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
+        raise APIException(
+            "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
+        )
+
+    playlist_songs = user_playlist.playlist.songs
+
+    if len(req.order) != len(playlist_songs):
+        raise APIException(
+            "SONG_ORDER_MISMATCH",
+            "Length of order does not match length of songs in playlist",
+            400,
+        )
+    if set(req.order) != {item.song_id for item in playlist_songs}:
+        raise APIException(
+            "SONG_ORDER_MISMATCH",
+            "Ids in order does not match ids of songs",
+            400,
+        )
+
+    for playlist_song in playlist_songs:
+        playlist_song.user_order = req.order.index(playlist_song.song_id)
+
+
 class PatchPlaylistRequest(BaseModel):
     title: str | None
 
@@ -252,6 +329,7 @@ def patch_playlist(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
+
     user_playlist = service.get_in_user(token.user, id)
     if not user_playlist:
         raise APIException(
