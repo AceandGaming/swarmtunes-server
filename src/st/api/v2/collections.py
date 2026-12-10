@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Literal, Optional
 from uuid import UUID
 
@@ -29,8 +29,7 @@ def get_albums(
     limit: int = 50,
     db=Depends(get_db),
 ):
-    if limit > 100:
-        limit = 100
+    limit = min(limit, 100)
 
     service = create_album_service(db)
 
@@ -118,8 +117,8 @@ class NewCollectionRequest(BaseModel):
     title: str
     type: Literal["setlist", "collection", "ep"]
 
-    date: Optional[str] = None
-    disc: Optional[int] = None
+    date: str | None = None
+    disc: int | None = None
 
     songs: list[UUID] = Field(default_factory=list)
 
@@ -161,7 +160,7 @@ def create_collection(
     date = None
     if req.date is not None:
         try:
-            date = datetime.fromisoformat(req.date).replace(tzinfo=timezone.utc)
+            date = datetime.fromisoformat(req.date).replace(tzinfo=UTC)
         except ValueError:
             raise APIException("INVALID_DATE", "Invalid date")
 

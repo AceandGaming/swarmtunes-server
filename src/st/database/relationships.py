@@ -1,12 +1,13 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
+from enum import StrEnum
 
-from sqlalchemy import Column, ForeignKey, Integer, Table
+from sqlalchemy import Column, ForeignKey, Index, Integer, Table
 from sqlalchemy import Uuid as SqlAlchemyUuid
 from sqlalchemy.orm import relationship
 
 from st.database.database import Base
 
-from .types import UTCDateTime
+from .types import StringValueEnum, UTCDateTime
 
 song_artists = Table(
     "song_artists",
@@ -57,7 +58,7 @@ class PlaylistSong(Base):
         primary_key=True,
     )
     date_added = Column(
-        UTCDateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+        UTCDateTime, nullable=False, default=lambda: datetime.now(UTC)
     )
     user_order = Column(Integer, nullable=False, default=0)
 
@@ -83,6 +84,12 @@ album_songs = Table(
 )
 
 
+class UserPlaylistRole(StrEnum):
+    OWNER = "owner"
+    EDITOR = "editor"
+    VIEWER = "viewer"
+
+
 class UserPlaylist(Base):
     __tablename__ = "user_playlists"
 
@@ -97,9 +104,21 @@ class UserPlaylist(Base):
         primary_key=True,
     )
     date_added = Column(
-        UTCDateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+        UTCDateTime, nullable=False, default=lambda: datetime.now(UTC)
     )
     user_order = Column(Integer, nullable=False, default=0)
+    role = Column(
+        StringValueEnum(UserPlaylistRole),
+        nullable=False,
+        default=UserPlaylistRole.VIEWER,
+    )
 
     user = relationship("User", back_populates="playlists")
     playlist = relationship("Playlist", back_populates="users")
+
+    __table_args__ = Index(
+        "uq_user_playlist_owner",
+        "playlist_id",
+        unique=True,
+        sqlite_where=(role == UserPlaylistRole.OWNER),
+    )

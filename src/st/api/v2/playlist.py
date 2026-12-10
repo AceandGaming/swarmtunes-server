@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from st.core.config import get_config
 from st.database.dependencies import get_db
+from st.database.relationships import UserPlaylistRole
 from st.features.playlist import (
     Playlist,
     create_playlist_service,
@@ -49,7 +50,7 @@ def get_playlists(
     else:
         playlists = service.get_of_user(token.user)
 
-    return [to_network_v2(playlist) for playlist in playlists]
+    return [to_network_v2(item.playlist) for item in playlists]
 
 
 @playlist_router.get("/{id}")
@@ -58,11 +59,11 @@ def get_playlist(
 ):
     service = create_playlist_service(db)
 
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    item = service.get_in_user(token.user, id)
+    if not item:
         raise APIException("PLAYLIST_NOT_FOUND", "Playlist not found", 404)
 
-    return to_network_v2(playlist)
+    return to_network_v2(item.playlist)
 
 
 class NewPlaylistRequest(BaseModel):
@@ -76,6 +77,7 @@ def new_playlist(
     token: Token = Depends(auth_required),
     db=Depends(get_db),
 ):
+    service = create_playlist_service(db)
     song_service = create_song_service(db)
     config = get_config()
 
@@ -87,16 +89,12 @@ def new_playlist(
     title = validate_playlist_title(req.title)
     songs = song_service.get_many(req.songIds)
 
-    playlist = Playlist(
-        title=title,
-        user=token.user,
-    )
+    playlist = Playlist(title=title)
+    playlist.add_user(token.user, UserPlaylistRole.OWNER)
     for song in songs:
         playlist.add_song(song)
 
-    db.add(playlist)
-    db.flush()
-    db.refresh(playlist)
+    service.add(playlist)
     return to_network_v2(playlist)
 
 
@@ -127,8 +125,8 @@ def get_songs(
 ):
     service = create_playlist_service(db)
 
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise APIException(
             "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
         )
@@ -138,7 +136,7 @@ def get_songs(
             "songId": str(item.song.id),
             "dateAdded": str(item.date_added),
         }
-        for item in playlist.songs
+        for item in user_playlist.playlist.songs
     ]
 
 
@@ -151,11 +149,13 @@ def search_songs(
 ):
     service = create_playlist_service(db)
 
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise APIException(
             "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
         )
+
+    playlist = user_playlist.playlist
 
     objects = song_search_objects([i.song for i in playlist.songs])
     results = search_objects(objects, q)
@@ -184,8 +184,8 @@ def add_songs(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise APIException(
             "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
         )
@@ -194,7 +194,7 @@ def add_songs(
     songs = songs_service.get_many(req.songIds)
 
     for song in songs:
-        playlist.add_song(song)
+        user_playlist.playlist.add_song(song)
 
 
 @playlist_router.post("/{id}/songs/remove")
@@ -215,7 +215,7 @@ def remove_songs(
     songs = songs_service.get_many(req.songIds)
 
     for song in songs:
-        playlist.remove_song(song)
+        playlist.playlist.remove_song(song)
 
 
 @playlist_router.delete("/{id}/songs/{song_id}")
@@ -226,8 +226,8 @@ def remove_song(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise APIException(
             "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
         )
@@ -237,11 +237,11 @@ def remove_song(
     if not song:
         raise APIException("SONG_NOT_FOUND", "Song not found", status_code=404)
 
-    playlist.remove_song(song)
+    user_playlist.playlist.remove_song(song)
 
 
 class PatchPlaylistRequest(BaseModel):
-    title: Optional[str]
+    title: str | None
 
 
 @playlist_router.patch("/{id}")
@@ -252,11 +252,12 @@ def patch_playlist(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise APIException(
             "PLAYLIST_NOT_FOUND", "Playlist not found", status_code=404
         )
+    playlist = user_playlist.playlist
 
     if req.title:
         playlist.title = validate_playlist_title(req.title)

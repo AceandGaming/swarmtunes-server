@@ -6,7 +6,11 @@ from sqlalchemy import JSON, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from st.abstract.id_object import IDObject
-from st.database.relationships import PlaylistSong, UserPlaylist
+from st.database.relationships import (
+    PlaylistSong,
+    UserPlaylist,
+    UserPlaylistRole,
+)
 from st.database.types import StringValueEnum
 
 if TYPE_CHECKING:
@@ -27,7 +31,7 @@ class Playlist(IDObject):
         return self.type != PlaylistType.USER
 
     title: Mapped[str]
-    custom_artwork: Mapped[Optional[str]]
+    custom_artwork: Mapped[str | None]
 
     songs: Mapped[list[PlaylistSong]] = relationship(
         "PlaylistSong",
@@ -44,10 +48,7 @@ class Playlist(IDObject):
     seconds: Mapped[float] = mapped_column(default=0)
     artworks: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
 
-    owner_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), index=True
-    )
-    users: Mapped[list["User"]] = relationship(
+    users: Mapped[list["UserPlaylist"]] = relationship(
         UserPlaylist, back_populates="playlist"
     )
 
@@ -59,3 +60,8 @@ class Playlist(IDObject):
             if s.song == song:
                 self.songs.remove(s)
                 break
+
+    def add_user(
+        self, user: "User", role: UserPlaylistRole = UserPlaylistRole.VIEWER
+    ):
+        self.users.append(UserPlaylist(user=user, role=role))
