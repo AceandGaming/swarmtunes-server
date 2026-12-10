@@ -36,8 +36,8 @@ class Playlist(IDObject):
     songs: Mapped[list[PlaylistSong]] = relationship(
         "PlaylistSong",
         order_by=lambda: (
-            PlaylistSong.user_order.desc(),
-            PlaylistSong.date_added.asc(),
+            PlaylistSong.user_order.asc(),
+            PlaylistSong.date_added.desc(),
         ),
         cascade="all, delete-orphan",
     )
@@ -51,8 +51,8 @@ class Playlist(IDObject):
     users: Mapped[list["UserPlaylist"]] = relationship(
         UserPlaylist,
         order_by=lambda: (
-            UserPlaylist.user_order.desc(),
-            UserPlaylist.date_added.asc(),
+            UserPlaylist.user_order.asc(),
+            UserPlaylist.date_added.desc(),
         ),
         back_populates="playlist",
     )
