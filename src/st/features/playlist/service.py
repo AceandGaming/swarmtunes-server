@@ -26,6 +26,11 @@ class PlaylistService(Service[Playlist]):
             .join(Playlist.users)
             .with_entities(UserPlaylist)
             .filter(UserPlaylist.user_id == user.id)
+            .order_by(
+                UserPlaylist.user_order.is_(None).asc(),
+                UserPlaylist.user_order.asc(),
+                UserPlaylist.date_added.desc(),
+            )
             .all()
         )
 
