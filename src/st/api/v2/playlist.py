@@ -166,6 +166,7 @@ def get_songs(
     items = (
         db.query(PlaylistSong)
         .filter(PlaylistSong.playlist_id == id)
+        .order_by(PlaylistSong.user_order, PlaylistSong.date_added)
         .with_entities(PlaylistSong.song_id, PlaylistSong.date_added)
         .all()
     )
