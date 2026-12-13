@@ -29,6 +29,7 @@ dependencies = [
     "case-converter==1.2.0",
     "python-multipart>=0.0.32",
     "cachetools>=7.2.7",
+    "isodate>=0.7.2",
 ]
 
 [build-system]
@@ -43,6 +44,12 @@ st = "st.cli:main"
 
 [tool.ruff]
 line-length = 80
+exclude = [
+    "alembic/",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/st/api/**/*.py" = ["B008"]
 
 [tool.ruff.format]
 quote-style = "double"

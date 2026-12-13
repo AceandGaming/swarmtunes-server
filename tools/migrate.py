@@ -12,7 +12,7 @@ import questionary
 
 from st.database.database import create as create_db
 from st.database.dependencies import db_session
-from st.database.relationships import PlaylistSong
+from st.database.relationships import PlaylistSong, UserPlaylistRole
 from st.features.identity import AuthProvider, Identity, LegacyCredentials
 from st.features.playlist import Playlist
 from st.features.song import Song
@@ -71,8 +71,10 @@ def load_user(path: Path):
         )
     else:
         data["date"] = datetime.now()
-    if "userData" in data:
-        data["userData"] = UserData(**data["userData"])
+    user_data = data.get("userData") or {}
+    data["userData"] = UserData(
+        playlistIds=user_data.get("playlistIds"),
+    )
 
     return OldUser(**data)
 
@@ -264,27 +266,36 @@ def main():
             new_user.identities.append(identity)
 
             for playlist_id in set(user.userData.get("playlistIds") or []):
-                playlist = playlist_lookup[playlist_id]
+                playlist = playlist_lookup.get(playlist_id)
+                if playlist is None:
+                    print(
+                        f"Warning: Playlist '{playlist_id}' for user "
+                        f"'{user.username}' not found. Skipping."
+                    )
+                    continue
+
                 new_playlist = Playlist(title=playlist.name)
                 new_songs = []
+                missing_song_ids = []
 
                 for song_id in playlist.songIds:
-                    song = song_lookup[song_id]
+                    song = song_lookup.get(song_id)
+                    if song is None:
+                        missing_song_ids.append(song_id)
+                        continue
+
                     new_song = lookup[song]
                     if new_song not in new_songs:
                         new_songs.append(new_song)
 
-                if len(new_songs) != len(playlist.songIds):
+                missing = len(playlist.songIds) - len(new_songs)
+                if missing:
                     print(
-                        f"Warning: Playlist '{playlist.name}' missing {len(playlist.songIds) - len(new_songs)} songs."
+                        f"Warning: Playlist '{playlist.name}' missing "
+                        f"{missing} songs."
                     )
-                    print(
-                        {
-                            lookup[song_lookup[song_id]]
-                            for song_id in playlist.songIds
-                        }
-                        - set(new_songs)
-                    )
+                    if missing_song_ids:
+                        print(f"  Old songs not found: {missing_song_ids}")
 
                 now = datetime.now(timezone.utc)
                 for i, song in enumerate(new_songs):
@@ -294,8 +305,8 @@ def main():
                     )
                     new_playlist.songs.append(ps)
 
+                new_playlist.add_user(new_user, UserPlaylistRole.OWNER)
                 db.add(new_playlist)
-                new_user.playlists.append(new_playlist)
 
             db.add(new_user)
 

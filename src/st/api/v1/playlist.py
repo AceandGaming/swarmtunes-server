@@ -7,7 +7,12 @@ from pydantic import BaseModel
 
 from st.core.config import get_config
 from st.database.dependencies import get_db
-from st.features.playlist import Playlist, create_playlist_service, to_network_v1
+from st.database.relationships import UserPlaylistRole
+from st.features.playlist import (
+    Playlist,
+    create_playlist_service,
+    to_network_v1,
+)
 from st.features.session import Token
 from st.features.share import ShareManager
 from st.features.song import create_song_service
@@ -46,7 +51,7 @@ def get_playlists(
     else:
         playlists = service.get_of_user(token.user)
 
-    return [to_network_v1(playlist) for playlist in playlists]
+    return [to_network_v1(item.playlist) for item in playlists]
 
 
 class NewPlaylistRequest(BaseModel):
@@ -91,9 +96,10 @@ def delete_playlist(
     id: UUID, token: Token = Depends(auth_required), db=Depends(get_db)
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise HTTPException(404, detail="Playlist not found")
+    playlist = user_playlist.playlist
     if playlist.protected:
         raise HTTPException(403, detail="Playlist is protected")
 
@@ -112,8 +118,8 @@ def add_songs(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise HTTPException(404, detail="Playlist not found")
 
     songs_service = create_song_service(db)
@@ -122,7 +128,7 @@ def add_songs(
         raise HTTPException(404, detail="Song not found")
 
     for song in songs:
-        playlist.add_song(song)
+        user_playlist.playlist.add_song(song)
 
     return {"success": True}
 
@@ -135,8 +141,8 @@ def remove_songs(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise HTTPException(404, detail="Playlist not found")
 
     songs_service = create_song_service(db)
@@ -145,13 +151,13 @@ def remove_songs(
         raise HTTPException(404, detail="Song not found")
 
     for song in songs:
-        playlist.remove_song(song)
+        user_playlist.playlist.remove_song(song)
 
     return {"success": True}
 
 
 class PatchPlaylistRequest(BaseModel):
-    name: Optional[str]
+    name: str | None
 
 
 @playlist_router.patch("/{id}")
@@ -162,13 +168,13 @@ def patch_playlist(
     db=Depends(get_db),
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise HTTPException(404, detail="Playlist not found")
 
     if req.name:
         validate_playlist_name(req.name)
-        playlist.title = req.name
+        user_playlist.playlist.title = req.name
 
 
 @playlist_router.get("/{id}/share")
@@ -176,13 +182,13 @@ def share_playlist(
     id: UUID, token: Token = Depends(auth_required), db=Depends(get_db)
 ):
     service = create_playlist_service(db)
-    playlist = service.get_in_user(token.user, id)
-    if not playlist:
+    user_playlist = service.get_in_user(token.user, id)
+    if not user_playlist:
         raise HTTPException(404, detail="Playlist not found")
 
     manager = ShareManager(db)
 
-    link = manager.share(playlist)
+    link = manager.share(user_playlist.playlist)
     return {"link": link.link}
 
 
@@ -210,7 +216,7 @@ def add_shared_playlist(
     new_playlist = Playlist(
         title=playlist.title,
     )
-    new_playlist.user = token.user
+    new_playlist.add_user(token.user, UserPlaylistRole.OWNER)
     new_playlist.songs = playlist.songs
 
     db.add(new_playlist)

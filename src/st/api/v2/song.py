@@ -10,7 +10,11 @@ from sqlalchemy.orm import Session
 
 from st.core import paths
 from st.database.dependencies import get_db
-from st.database.relationships import PlaylistSong
+from st.database.relationships import (
+    PlaylistSong,
+    UserPlaylist,
+    UserPlaylistRole,
+)
 from st.features.artist import create_or_get
 from st.features.artist.api import NetworkArtistV2
 from st.features.playlist.playlist import Playlist
@@ -46,8 +50,7 @@ def get_songs(
     limit: int = 50,
     db=Depends(get_db),
 ):
-    if limit > 100:
-        limit = 100
+    limit = min(limit, 100)
 
     service = create_song_service(db)
 
@@ -245,7 +248,10 @@ def get_playlists_with_song(
             .join(PlaylistSong.song)
             .join(PlaylistSong.playlist)
             .filter(
-                Playlist.user_id == token.user.id,
+                Playlist.users.any(
+                    (UserPlaylist.user_id == token.user.id)
+                    & (UserPlaylist.role == UserPlaylistRole.OWNER)
+                ),
                 Song.id == id,
             )
             .all()

@@ -16,6 +16,32 @@ from st.features.song import (
     create_song_service,
 )
 
+
+def parse_youtube_id(url: str) -> str | None:
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"http", "https"}:
+        return None
+
+    host = (parsed.hostname or "").removeprefix("www.")
+    if host in {"youtube.com", "m.youtube.com", "music.youtube.com"}:
+        if parsed.path == "/watch":
+            ids = parse_qs(parsed.query).get("v")
+            return ids[0] if ids else None
+
+        for prefix in ("/shorts/", "/embed/", "/live/"):
+            if parsed.path.startswith(prefix):
+                video_id = parsed.path[len(prefix) :].split("/", 1)[0]
+                return video_id or None
+
+        return None
+
+    if host == "youtu.be":
+        video_id = parsed.path.lstrip("/").split("/", 1)[0]
+        return video_id or None
+
+    return None
+
+
 create_db()
 
 while True:
@@ -23,27 +49,15 @@ while True:
     if yt_url is None:
         exit(0)
 
-    url = urlsplit(yt_url)
-    if url.scheme != "https":
-        print("Invalid URL")
-        continue
-
-    try:
-        if url.hostname == "www.youtube.com":
-            yt_id = parse_qs(url.query)["v"][0]
-        elif url.domain == "youtu.be.com":
-            yt_id = url.path.split("/")[1]
-        else:
-            print("Invalid URL")
-            continue
-    except Exception:
+    yt_id = parse_youtube_id(yt_url)
+    if yt_id is None:
         print("Invalid URL")
         continue
 
     break
 
 video = get_video(yt_id)
-_, metadata = create_metadata(video, yt_id)
+_, metadata = create_metadata(video)
 
 print("Metadata:")
 for key, value in asdict(metadata).items():
