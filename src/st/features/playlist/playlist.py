@@ -38,7 +38,7 @@ class Playlist(IDObject):
         order_by=lambda: (
             PlaylistSong.user_order.is_(None).asc(),
             PlaylistSong.user_order.asc(),
-            PlaylistSong.date_added.desc(),
+            PlaylistSong.date_added.asc(),
         ),
         cascade="all, delete-orphan",
     )
