@@ -1,13 +1,12 @@
 from datetime import timedelta
 from threading import RLock
-from time import perf_counter
 from typing import Literal
 
 from cachetools import TTLCache
 from fastapi import APIRouter, Depends, Query, UploadFile
 from fastapi.responses import FileResponse
 
-import st.core.paths as paths
+from st.core import paths
 from st.database.dependencies import get_db
 from st.features.song import (
     create_song_service,

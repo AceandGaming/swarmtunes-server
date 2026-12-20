@@ -2,11 +2,12 @@
 
 import json
 import re
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Optional, TypedDict
+from typing import TypedDict
 
 import questionary
 
@@ -20,7 +21,7 @@ from st.features.user import User, UserRoles
 
 
 class UserData(TypedDict):
-    playlistIds: Optional[list[str]]
+    playlistIds: list[str] | None
 
 
 @dataclass(eq=False)
@@ -42,8 +43,8 @@ class OldPlaylist:
 
 
 class SongExternalStorage(TypedDict):
-    googleDriveId: Optional[str]
-    youtubeId: Optional[str]
+    googleDriveId: str | None
+    youtubeId: str | None
 
 
 @dataclass(kw_only=True, eq=False)
@@ -53,22 +54,20 @@ class OldSong:
     artists: list[str]
     singers: list[str]
     date: datetime
-    duration: Optional[float] = None
-    coverArt: Optional[str] = None
-    subtitle: Optional[str] = None
+    duration: float | None = None
+    coverArt: str | None = None
+    subtitle: str | None = None
     isOriginal: bool = False
     storage: SongExternalStorage
     isCopywrited: bool = False
-    fingerprint: Optional[str] = None
+    fingerprint: str | None = None
 
 
 def load_user(path: Path):
     data = json.loads(path.read_text())
 
     if "date" in data:
-        data["date"] = datetime.fromisoformat(data["date"]).replace(
-            tzinfo=timezone.utc
-        )
+        data["date"] = datetime.fromisoformat(data["date"]).replace(tzinfo=UTC)
     else:
         data["date"] = datetime.now()
     user_data = data.get("userData") or {}
@@ -82,18 +81,14 @@ def load_user(path: Path):
 def load_playlist(path: Path):
     data = json.loads(path.read_text())
 
-    data["date"] = datetime.fromisoformat(data["date"]).replace(
-        tzinfo=timezone.utc
-    )
+    data["date"] = datetime.fromisoformat(data["date"]).replace(tzinfo=UTC)
     return OldPlaylist(**data)
 
 
 def load_song(path: Path):
     data = json.loads(path.read_text())
 
-    data["date"] = datetime.fromisoformat(data["date"]).replace(
-        tzinfo=timezone.utc
-    )
+    data["date"] = datetime.fromisoformat(data["date"]).replace(tzinfo=UTC)
 
     if "storage" in data:
         data["storage"] = SongExternalStorage(**data["storage"])
@@ -220,7 +215,7 @@ def create_song_lookup(
             ).ask()
             if song is None:
                 save_lookup(lookup)
-                exit(0)
+                sys.exit(0)
 
             lookup[old_song] = song
 
@@ -297,7 +292,7 @@ def main():
                     if missing_song_ids:
                         print(f"  Old songs not found: {missing_song_ids}")
 
-                now = datetime.now(timezone.utc)
+                now = datetime.now(UTC)
                 for i, song in enumerate(new_songs):
                     ps = PlaylistSong(
                         song=song,

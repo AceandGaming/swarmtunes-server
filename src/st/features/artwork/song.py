@@ -1,7 +1,10 @@
-from .artwork import Artwork
 from typing import TYPE_CHECKING
+
+from .artwork import Artwork
+
 if TYPE_CHECKING:
     from st.features.song.song import Song
+
 
 def get_song_artwork(song: "Song") -> list[Artwork]:
     if song is None:

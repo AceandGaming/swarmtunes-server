@@ -1,7 +1,7 @@
 import hmac
 import logging
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from uuid import UUID
 
@@ -90,7 +90,7 @@ class AuthManager:
         secret = secrets.token_urlsafe(32)
         token = Token(
             secret_hash=sha256(secret.encode("utf-8")).hexdigest(),
-            expires_at=datetime.now(timezone.utc)
+            expires_at=datetime.now(UTC)
             + timedelta(hours=config.token_expiry_hours),
             identity_id=identity.id,
             user_id=identity.user_id,

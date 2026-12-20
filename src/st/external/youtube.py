@@ -104,12 +104,7 @@ def filter_title(title: str) -> str:
 
     for i, part in enumerate(parts.copy()):
         norm = part.strip().lower()
-        if not (
-            norm.startswith("feat")
-            or norm.startswith("covered by")
-            or norm.startswith("with")
-            or norm.startswith("cover by")
-        ):
+        if not (norm.startswith(("feat", "covered by", "with", "cover by"))):
             continue
 
         try:

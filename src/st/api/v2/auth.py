@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from st.database.dependencies import get_db
 from st.features.playlist import create_playlist_service
-from st.features.user import UserRoles, to_network_v2
+from st.features.user import to_network_v2
 from st.general.auth import AuthManager
 from st.general.ip import SignupLimit
 

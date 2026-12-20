@@ -5,12 +5,12 @@ import sqlite3
 import stat
 import tarfile
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from uuid import UUID, uuid4
 
-import st.core.paths as paths
+from st.core import paths
 from st.core.config import get_config
 
 log = logging.getLogger("backups")
@@ -34,7 +34,7 @@ class BackupMetadata:
 def get_backup_folder(full: bool) -> Path:
     i = 0
     while True:
-        name = datetime.now(timezone.utc).strftime(
+        name = datetime.now(UTC).strftime(
             f"%y-%m-%d {'full' if full else 'lite'}.{i}"
         )
         path = paths.BACKUPS / name
@@ -82,7 +82,7 @@ def get_hash(backup_dir: Path):
 
 
 def create_backup(is_full, name: str | None = None):
-    start_time = datetime.now(timezone.utc)
+    start_time = datetime.now(UTC)
 
     backup_dir = get_backup_folder(is_full)
     backup_dir.mkdir()
@@ -93,7 +93,7 @@ def create_backup(is_full, name: str | None = None):
     if is_full:
         copy_persistent(backup_dir)
 
-    completed = datetime.now(timezone.utc)
+    completed = datetime.now(UTC)
     hash = get_hash(backup_dir)
 
     metadata = BackupMetadata(
@@ -139,7 +139,6 @@ def get_backups() -> list[tuple[Path, BackupMetadata]]:
                 backups.append((file, BackupMetadata(**data)))
         except FileNotFoundError:
             log.error(f"Metadata file not found for {file}")
-            pass
 
     return backups
 
@@ -162,4 +161,3 @@ def trim_backups():
 
         shutil.rmtree(oldest[0])
         backups.remove(oldest)
-

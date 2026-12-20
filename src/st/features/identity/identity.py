@@ -23,7 +23,9 @@ class Identity(IDObject):
 
     user_id = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     user: Mapped["User"] = relationship("User", back_populates="identities")
-    provider: Mapped[AuthProvider] = mapped_column(StringValueEnum(AuthProvider))
+    provider: Mapped[AuthProvider] = mapped_column(
+        StringValueEnum(AuthProvider)
+    )
     provider_id: Mapped[str]
 
     legacy_creds: Mapped["LegacyCredentials"] = relationship(
@@ -31,5 +33,7 @@ class Identity(IDObject):
     )
 
     __table_args__ = (
-        UniqueConstraint("provider", "provider_id", name="uq_auth_provider_identity"),
+        UniqueConstraint(
+            "provider", "provider_id", name="uq_auth_provider_identity"
+        ),
     )

@@ -17,9 +17,8 @@ def update_song_metadata(session, flush_context, instances):
     song_to_refresh = []
 
     for obj in session.new | session.dirty:
-        if isinstance(obj, Song):
-            if obj not in session.deleted:
-                song_to_refresh.append(obj)
+        if isinstance(obj, Song) and obj not in session.deleted:
+            song_to_refresh.append(obj)
 
     for song in song_to_refresh:
         refresh_song_metadata(song)

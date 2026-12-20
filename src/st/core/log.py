@@ -22,6 +22,6 @@ def setup_logging():
             handler["filename"] = str(LOGS / handler["filename"])
         logging.config.dictConfig(dict)
 
-        for name in dict["loggers"].keys():
+        for name in dict["loggers"]:
             logger = logging.getLogger(name)
             logger.addHandler(QueueLogHandler())

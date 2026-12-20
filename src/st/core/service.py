@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
-from typing import Generic, TypeVar
+from datetime import UTC, datetime
+from typing import TypeVar
 from uuid import UUID
 
 from sqlalchemy import case
@@ -10,7 +10,7 @@ from st.abstract.id_object import IDObject
 T = TypeVar("T", bound=IDObject)
 
 
-class Service(Generic[T]):
+class Service[T: IDObject]:
     def __init__(self, db: Session, model: type[T]):
         self._db = db
         self._model = model
@@ -51,4 +51,4 @@ class Service(Generic[T]):
         return self.query().filter(self._model.id.in_(ids)).all()
 
     def delete(self, item: T) -> None:
-        item.deleted_at = datetime.now(timezone.utc)
+        item.deleted_at = datetime.now(UTC)

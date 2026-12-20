@@ -1,4 +1,4 @@
-from typing import Literal, Optional, TypedDict
+from typing import TypedDict
 
 
 class NetworkPlaylistV1(TypedDict):
@@ -6,7 +6,7 @@ class NetworkPlaylistV1(TypedDict):
     title: str
     singers: list[str]
     date: str
-    cover: Optional[str]
+    cover: str | None
     songIds: list[str]
 
 

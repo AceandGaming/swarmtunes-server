@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,7 +22,7 @@ class User(IDObject):
     __tablename__ = "users"
 
     username: Mapped[str]
-    email: Mapped[Optional[str]] = mapped_column(unique=True)
+    email: Mapped[str | None] = mapped_column(unique=True)
 
     role: Mapped[UserRoles] = mapped_column(
         StringValueEnum(UserRoles),

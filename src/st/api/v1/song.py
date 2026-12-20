@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -72,13 +71,13 @@ def share_song(id: UUID, db=Depends(get_db)):
 
 class SongPostRequest(BaseModel):
     title: str
-    titleOriginal: Optional[str]
+    titleOriginal: str | None
     artists: list[str]
     singers: list[str]
     type: str
     dateReleased: str
-    disc: Optional[int]
-    customArtwork: Optional[str]
+    disc: int | None
+    customArtwork: str | None
 
 
 @song_router.post("/")
@@ -117,15 +116,15 @@ def create_song(
 
 
 class SongPatchRequest(BaseModel):
-    title: Optional[str] = None
-    titleOriginal: Optional[str] = None
-    artists: Optional[list[str]] = None
-    singers: Optional[list[str]] = None
-    type: Optional[str] = None
-    dateReleased: Optional[str] = None
-    disc: Optional[int] = None
-    customArtwork: Optional[str] = None
-    copyrightStatus: Optional[str] = None
+    title: str | None = None
+    titleOriginal: str | None = None
+    artists: list[str] | None = None
+    singers: list[str] | None = None
+    type: str | None = None
+    dateReleased: str | None = None
+    disc: int | None = None
+    customArtwork: str | None = None
+    copyrightStatus: str | None = None
 
 
 @song_router.patch("/{id}")

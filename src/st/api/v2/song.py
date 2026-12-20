@@ -16,7 +16,6 @@ from st.database.relationships import (
     UserPlaylistRole,
 )
 from st.features.artist import create_or_get
-from st.features.artist.api import NetworkArtistV2
 from st.features.playlist.playlist import Playlist
 from st.features.session.token import Token
 from st.features.song import (
@@ -25,7 +24,6 @@ from st.features.song import (
     create_song_service,
     to_network_v2,
 )
-from st.features.song.api import NetworkSongV2
 from st.features.song.audio_refrence import AudioReferenceType
 
 from .shared import (
@@ -106,7 +104,7 @@ class UpdateSongRequest(BaseModel):
 
     artists: list[UpdateSongRequestArtist]
     singers: list[UpdateSongRequestArtist]
-    type: Literal["original", "collab", "cover", "mashup"]
+    type: Literal["original", "collab", "cover", "mashup", "concert"]
 
     dateReleased: str
     seconds: float

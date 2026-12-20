@@ -1,4 +1,5 @@
 import logging
+import sys
 
 from sqlalchemy.orm import Session
 
@@ -43,7 +44,7 @@ def download(db: Session):
 
     if len(failed) > 0:
         log.error(f"Failed to correct {len(failed)} files!")
-        exit(1)
+        sys.exit(1)
 
     log.info(f"Replacing {len(to_download)} files...")
     for ref, file in to_download:
@@ -69,7 +70,7 @@ def main():
         create_backup(True, "Pre-Redownload Backup")
     except Exception:
         print("Failed to create backup!")
-        exit(0)
+        sys.exit(0)
 
     try:
         with db_session() as db:

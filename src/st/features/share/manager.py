@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -24,7 +24,7 @@ class ShareManager:
         return self._db.query(ShareLink).filter(
             or_(
                 ShareLink.expires_at.is_(None),
-                ShareLink.expires_at > datetime.now(timezone.utc),
+                ShareLink.expires_at > datetime.now(UTC),
             )
         )
 
@@ -39,9 +39,7 @@ class ShareManager:
         link = ShareLink(
             type=orm_to_linktype(obj),
             external_id=obj.id,
-            expires_at=(datetime.now(timezone.utc) + expires_in)
-            if expires_in
-            else None,
+            expires_at=(datetime.now(UTC) + expires_in) if expires_in else None,
         )
 
         self.add(link)

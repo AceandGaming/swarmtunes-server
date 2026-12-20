@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+
 from st.automated.tasks import (
     delete_old_task,
     delete_orphaned_task,
@@ -22,7 +23,7 @@ def add_automated_tasks(scheduler: AsyncIOScheduler):
             "interval",
             hours=config.sync_frequency_hours,
             id="song_sync",
-            next_run_time=datetime.now(tz=timezone.utc),
+            next_run_time=datetime.now(tz=UTC),
         )
     if config.delete_old_frequency_hours > 0:
         scheduler.add_job(
@@ -30,7 +31,7 @@ def add_automated_tasks(scheduler: AsyncIOScheduler):
             "interval",
             hours=config.delete_old_frequency_hours,
             id="delete_old",
-            next_run_time=datetime.now(tz=timezone.utc),
+            next_run_time=datetime.now(tz=UTC),
         )
     if config.delete_orphaned_frequency_hours > 0:
         scheduler.add_job(
@@ -38,7 +39,7 @@ def add_automated_tasks(scheduler: AsyncIOScheduler):
             "interval",
             hours=config.delete_orphaned_frequency_hours,
             id="delete_orphaned",
-            next_run_time=datetime.now(tz=timezone.utc),
+            next_run_time=datetime.now(tz=UTC),
         )
     if config.download_missing_audio_frequency_hours > 0:
         scheduler.add_job(
@@ -46,7 +47,7 @@ def add_automated_tasks(scheduler: AsyncIOScheduler):
             "interval",
             hours=config.download_missing_audio_frequency_hours,
             id="download_missing",
-            next_run_time=datetime.now(tz=timezone.utc),
+            next_run_time=datetime.now(tz=UTC),
         )
 
 
@@ -75,7 +76,7 @@ def add_backup_tasks(scheduler: AsyncIOScheduler):
             "interval",
             days=config.trim_frequency_days,
             id="trim_backups",
-            next_run_time=datetime.now(tz=timezone.utc),
+            next_run_time=datetime.now(tz=UTC),
         )
 
 

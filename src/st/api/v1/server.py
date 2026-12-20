@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
-import st.core.paths as paths
+from st.core import paths
 from st.database.dependencies import get_db
 from st.external.emotes import get_emote as emote_get_emote
 from st.features.share import ShareLinkType, ShareManager

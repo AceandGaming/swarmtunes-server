@@ -4,7 +4,9 @@ from .artist import Artist
 from .convert import to_network_v2
 
 
-def create_or_get(session, name: str, original_name: str | None = None) -> Artist:
+def create_or_get(
+    session, name: str, original_name: str | None = None
+) -> Artist:
     try:
         with session.begin_nested():
             artist = session.query(Artist).filter_by(name=name).first()
@@ -21,4 +23,4 @@ def create_or_get(session, name: str, original_name: str | None = None) -> Artis
         return session.query(Artist).filter_by(name=name).first()
 
 
-__all__ = ["Artist", "to_network_v2", "create_or_get"]
+__all__ = ["Artist", "create_or_get", "to_network_v2"]

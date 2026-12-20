@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -45,8 +45,8 @@ class Song(IDObject):
 
     @property
     def singers_short(self):
-        neuro = any(["Neuro-sama" == singer.name for singer in self.singers])
-        evil = any(["Evil Neuro" == singer.name for singer in self.singers])
+        neuro = any("Neuro-sama" == singer.name for singer in self.singers)
+        evil = any("Evil Neuro" == singer.name for singer in self.singers)
         if neuro and evil:
             return "duet"
         if neuro:

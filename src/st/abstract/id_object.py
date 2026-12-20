@@ -1,5 +1,4 @@
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import Uuid as SqlAlchemyUuid
@@ -24,9 +23,9 @@ class IDObject(Base):
         SqlAlchemyUuid, primary_key=True, default=uuid4
     )
     date_created: Mapped[datetime] = mapped_column(
-        UTCDateTime, default=lambda: datetime.now(timezone.utc)
+        UTCDateTime, default=lambda: datetime.now(UTC)
     )
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime)
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
     def __hash__(self):
         return hash(self.id)
@@ -37,4 +36,4 @@ class IDObject(Base):
         return self.id == other.id
 
     def mark_deleted(self):
-        self.deleted_at = datetime.now(timezone.utc)
+        self.deleted_at = datetime.now(UTC)

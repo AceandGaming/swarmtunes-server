@@ -1,6 +1,6 @@
 import logging
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -25,7 +25,7 @@ def create_setlist_title(date: datetime, songs: list[Song]) -> str:
 
     name = ""
     if len(singers) == 1:
-        name = list(singers)[0]
+        name = next(iter(singers))
     elif {"Neuro-sama", "Evil Neuro"} == singers:
         name = "Neuro and Evil"
     else:
@@ -99,7 +99,7 @@ def update_albums(db: Session):
                 f"Creating album {album.title} with {len(album.songs)} songs."
             )
 
-        album.last_updated = datetime.now(timezone.utc)
+        album.last_updated = datetime.now(UTC)
 
     for disc, songs in by_disc.items():
         album = (
@@ -129,6 +129,6 @@ def update_albums(db: Session):
                 f"Creating album {album.title} with {len(album.songs)} songs."
             )
 
-        album.last_updated = datetime.now(timezone.utc)
+        album.last_updated = datetime.now(UTC)
 
     log.info("Done updating albums.")

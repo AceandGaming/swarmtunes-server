@@ -1,5 +1,4 @@
 import unicodedata
-from typing import Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query

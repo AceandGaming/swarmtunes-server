@@ -18,9 +18,8 @@ def update_album_metadata(session, flush_context, instances):
     albums_to_refresh = []
 
     for obj in session.new | session.dirty:
-        if isinstance(obj, Album):
-            if obj not in session.deleted:
-                albums_to_refresh.append(obj)
+        if isinstance(obj, Album) and obj not in session.deleted:
+            albums_to_refresh.append(obj)
 
     for album in albums_to_refresh:
         refresh_album_metadata(album)

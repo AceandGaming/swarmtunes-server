@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -26,9 +26,7 @@ def _delete_check(query_count: int, all_count: int):
 def delete_old_id_objects(db: Session):
     config = get_config().automated
 
-    cutoff = datetime.now(timezone.utc) - timedelta(
-        days=config.max_deleted_days
-    )
+    cutoff = datetime.now(UTC) - timedelta(days=config.max_deleted_days)
 
     old = []
     all_count = 0
@@ -50,9 +48,7 @@ def delete_old_id_objects(db: Session):
 def delete_old_tokens(db: Session):
     config = get_config().automated
 
-    cutoff = datetime.now(timezone.utc) - timedelta(
-        days=config.max_token_expiry_days
-    )
+    cutoff = datetime.now(UTC) - timedelta(days=config.max_token_expiry_days)
     query = db.query(Token).filter(Token.expires_at < cutoff)
 
     query.delete()

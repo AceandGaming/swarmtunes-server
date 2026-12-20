@@ -1,10 +1,9 @@
 from caseconverter import camelcase
 
 from st.features.artwork import create_path, get_playlist_artwork
-from st.features.song.convert import to_network_v2 as to_network_v2_song
 
 from .api import NetworkPlaylistV1, NetworkPlaylistV2
-from .playlist import Playlist, PlaylistType
+from .playlist import Playlist
 
 
 def get_singers(playlist: Playlist) -> list[str]:

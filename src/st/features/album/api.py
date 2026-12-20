@@ -1,13 +1,11 @@
-from typing import Optional, TypedDict
-
-from st.features.song.api import NetworkSongV2
+from typing import TypedDict
 
 
 class NetworkAlbumV1(TypedDict):
     id: str
     date: str
     singers: list[str]
-    cover: Optional[str]
+    cover: str | None
     songIds: list[str]
 
 
@@ -16,8 +14,8 @@ class NetworkAlbumV2(TypedDict):
 
     title: str
     artworks: dict[str, str]
-    date: Optional[str]
-    disc: Optional[int]
+    date: str | None
+    disc: int | None
 
     songCount: int
     seconds: int

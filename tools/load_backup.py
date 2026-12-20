@@ -1,11 +1,12 @@
 import shutil
+import sys
 import tarfile
 from dataclasses import asdict
 from pathlib import Path
 
 import questionary
 
-import st.core.paths as paths
+from st.core import paths
 from st.core.backup import (
     BackupMetadata,
     create_backup,
@@ -18,7 +19,7 @@ backups = get_backups()
 
 if len(backups) == 0:
     print("No backups found! (good luck...)")
-    exit(0)
+    sys.exit(0)
 
 print(f"Found {len(backups)} backups:")
 
@@ -36,7 +37,7 @@ answer = questionary.select(
     ],
 ).ask()
 if answer is None:
-    exit(0)
+    sys.exit(0)
 
 path, metadata = answer
 path: Path
@@ -46,20 +47,20 @@ print("Running integrity checks...")
 
 if metadata.completed_at is None or metadata.completed_at < metadata.created_at:
     print("Backup incomplete!")
-    exit(0)
+    sys.exit(0)
 if (
     get_hash(path) != metadata.post_hash
     or metadata.sqlite_integrity_check != "ok"
 ):
     print("Backup corrupted!")
-    exit(0)
+    sys.exit(0)
 
 print("Backup Metadata:")
 for key, value in asdict(metadata).items():
     print(f"  {key}: {value}")
 
 if not questionary.confirm("Continue?").ask():
-    exit(0)
+    sys.exit(0)
 
 if metadata.type == "full":
     choices = [
@@ -88,11 +89,11 @@ if questionary.confirm(
     except Exception:
         print("Failed to create backup!")
         if not questionary.confirm("Continue Anyway?", default=False).ask():
-            exit(0)
+            sys.exit(0)
 
 print("Are you sure? This will override the curent data!")
 if questionary.text("Type RESTORE to continue:").ask() != "RESTORE":
-    exit(0)
+    sys.exit(0)
 
 print("Coping files from backup...")
 

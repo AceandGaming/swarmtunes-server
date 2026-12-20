@@ -1,5 +1,6 @@
 from st.core.paths import ARTWORK
 
+
 class Artwork:
     def __init__(self, type: str, name: str):
         self.type = type

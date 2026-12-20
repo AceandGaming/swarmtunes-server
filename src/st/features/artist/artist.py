@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -15,7 +15,7 @@ class Artist(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True, index=True)
-    original_name: Mapped[Optional[str]] = mapped_column(String)
+    original_name: Mapped[str | None] = mapped_column(String)
 
     songs_artist: Mapped[list["Song"]] = relationship(
         secondary=song_artists, back_populates="artists"

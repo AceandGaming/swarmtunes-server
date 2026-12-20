@@ -1,5 +1,6 @@
 """Tool to add songs from YT"""
 
+import sys
 from dataclasses import asdict
 from datetime import datetime
 from urllib.parse import parse_qs, urlsplit
@@ -47,7 +48,7 @@ create_db()
 while True:
     yt_url = questionary.text("Enter the video url:").ask()
     if yt_url is None:
-        exit(0)
+        sys.exit(0)
 
     yt_id = parse_youtube_id(yt_url)
     if yt_id is None:
@@ -70,7 +71,7 @@ if questionary.confirm(
         "Title (English):", default=metadata.title
     ).ask()
     if metadata.title is None:
-        exit(0)
+        sys.exit(0)
     metadata.title_og = (
         questionary.text(
             "Original title:", default=metadata.title_og or ""
@@ -94,23 +95,25 @@ if questionary.confirm(
             default=artist.name if artist else "",
         ).ask()
         if name is None:
-            exit(0)
+            sys.exit(0)
         if not name:
             break
         og_name = questionary.text(
             f"Original Artist Name {i + 1}:",
         ).ask()
         if og_name is None:
-            exit(0)
+            sys.exit(0)
 
         new_artists.append(MetaArtist(name=name, name_og=og_name))
         i += 1
 
-        if i >= len(metadata.artists):
-            if not questionary.confirm(
+        if (
+            i >= len(metadata.artists)
+            and not questionary.confirm(
                 "Add another artist?", default=False
-            ).ask():
-                break
+            ).ask()
+        ):
+            break
 
     new_singers = []
     i = 0
@@ -122,23 +125,25 @@ if questionary.confirm(
             default=singer.name if singer else "",
         ).ask()
         if name is None:
-            exit(0)
+            sys.exit(0)
         if not name:
             break
         og_name = questionary.text(
             f"Original Singer Name {i + 1}:",
         ).ask()
         if og_name is None:
-            exit(0)
+            sys.exit(0)
 
         new_singers.append(MetaArtist(name=name, name_og=og_name))
         i += 1
 
-        if i >= len(metadata.singers):
-            if not questionary.confirm(
+        if (
+            i >= len(metadata.singers)
+            and not questionary.confirm(
                 "Add another singer?", default=False
-            ).ask():
-                break
+            ).ask()
+        ):
+            break
 
     metadata.artists = new_artists
     metadata.singers = new_singers

@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, CheckConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -23,14 +23,14 @@ class Album(IDObject):
     __tablename__ = "albums"
 
     title: Mapped[str]
-    custom_artwork: Mapped[Optional[str]]
+    custom_artwork: Mapped[str | None]
     last_updated: Mapped[datetime] = mapped_column(
-        UTCDateTime(), default=lambda: datetime.now(timezone.utc)
+        UTCDateTime(), default=lambda: datetime.now(UTC)
     )
 
     type: Mapped[AlbumType] = mapped_column(StringValueEnum(AlbumType))
-    date: Mapped[Optional[datetime]] = mapped_column(UTCDateTime())
-    disc: Mapped[Optional[int]]
+    date: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    disc: Mapped[int | None]
 
     seconds: Mapped[float] = mapped_column(default=0)
     artworks: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)

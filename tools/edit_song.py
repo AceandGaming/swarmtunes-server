@@ -1,12 +1,13 @@
+import sys
 from datetime import datetime
 from uuid import UUID
 
 import questionary
 
-from st.database.database import create as create_db  # noqa: E402
-from st.database.dependencies import db_session  # noqa: E402
-from st.features.artist import create_or_get  # noqa: E402
-from st.features.song import (  # noqa: E402
+from st.database.database import create as create_db
+from st.database.dependencies import db_session
+from st.features.artist import create_or_get
+from st.features.song import (
     create_song_service,
 )
 
@@ -18,7 +19,7 @@ with db_session() as db:
     while True:
         id = questionary.text("Enter the song id:").ask()
         if id is None:
-            exit(0)
+            sys.exit(0)
 
         song = service.get(UUID(id))
         if song is not None:
@@ -48,23 +49,25 @@ with db_session() as db:
             default=artist.name if artist else "",
         ).ask()
         if name is None:
-            exit(0)
+            sys.exit(0)
         if not name:
             break
         og_name = questionary.text(
             f"Original Artist Name {i + 1}:",
         ).ask()
         if og_name is None:
-            exit(0)
+            sys.exit(0)
 
         new_artists.append(create_or_get(db, name, og_name))
         i += 1
 
-        if i >= len(song.artists):
-            if not questionary.confirm(
+        if (
+            i >= len(song.artists)
+            and not questionary.confirm(
                 "Add another artist?", default=False
-            ).ask():
-                break
+            ).ask()
+        ):
+            break
 
     new_singers = []
     i = 0
@@ -76,23 +79,25 @@ with db_session() as db:
             default=singer.name if singer else "",
         ).ask()
         if name is None:
-            exit(0)
+            sys.exit(0)
         if not name:
             break
         og_name = questionary.text(
             f"Original Singer Name {i + 1}:",
         ).ask()
         if og_name is None:
-            exit(0)
+            sys.exit(0)
 
         new_singers.append(create_or_get(db, name, og_name))
         i += 1
 
-        if i >= len(song.singers):
-            if not questionary.confirm(
+        if (
+            i >= len(song.singers)
+            and not questionary.confirm(
                 "Add another singer?", default=False
-            ).ask():
-                break
+            ).ask()
+        ):
+            break
 
     song.artists = new_artists
     song.singers = new_singers

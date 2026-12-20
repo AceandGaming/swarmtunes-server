@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID
@@ -25,7 +25,7 @@ class SongAudioReference(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     date_created: Mapped[UTCDateTime] = mapped_column(
-        UTCDateTime, default=lambda: datetime.now(timezone.utc)
+        UTCDateTime, default=lambda: datetime.now(UTC)
     )
 
     song_id: Mapped[UUID] = mapped_column(

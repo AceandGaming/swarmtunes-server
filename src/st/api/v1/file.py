@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
 
-import st.core.paths as paths
+from st.core import paths
 from st.database.dependencies import get_db
 from st.features.song import (
     AudioReferenceType,

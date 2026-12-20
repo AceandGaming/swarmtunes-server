@@ -1,6 +1,6 @@
-from typing import Optional, TypedDict
+from typing import TypedDict
 
 
 class NetworkArtistV2(TypedDict):
     name: str
-    nameOriginal: Optional[str]
+    nameOriginal: str | None

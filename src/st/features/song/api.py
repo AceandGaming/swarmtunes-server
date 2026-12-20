@@ -1,4 +1,4 @@
-from typing import Literal, Optional, TypedDict
+from typing import Literal, TypedDict
 
 from st.features.artist.api import NetworkArtistV2
 
@@ -9,22 +9,22 @@ class NetworkSongV1(TypedDict):
     artist: str
     artists: list[str]
     singers: list[str]
-    cover: Optional[str]
-    coverArt: Optional[str]  # same as above
+    cover: str | None
+    coverArt: str | None  # same as above
     date: str
     isOriginal: bool
-    youtubeId: Optional[str]
+    youtubeId: str | None
     seconds: int
 
 
 class NetworkSongV2(TypedDict):
     id: str
     title: str
-    titleOriginal: Optional[str]
+    titleOriginal: str | None
 
     artists: list[NetworkArtistV2]
     singers: list[NetworkArtistV2]
-    type: Literal["original", "collab", "cover", "mashup"]
+    type: Literal["original", "collab", "cover", "mashup", "concert"]
 
     dateReleased: str
     seconds: int

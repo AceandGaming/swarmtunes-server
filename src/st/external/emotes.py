@@ -1,7 +1,5 @@
 import logging
 
-import requests
-
 log = logging.getLogger()
 
 emotes = {}
