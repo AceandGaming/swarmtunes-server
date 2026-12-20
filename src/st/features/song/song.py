@@ -28,6 +28,7 @@ class SongType(StrEnum):
     COLLAB = "collab"
     COVER = "cover"
     MASHUP = "mashup"
+    CONCERT = "concert"
 
 
 class SongCopyrightStatus(StrEnum):
@@ -70,7 +71,7 @@ class Song(IDObject):
         )
 
     title: Mapped[str]
-    title_original: Mapped[Optional[str]]
+    title_original: Mapped[str | None]
 
     artists: Mapped[list["Artist"]] = relationship(
         secondary=song_artists, back_populates="songs_artist"
@@ -84,12 +85,9 @@ class Song(IDObject):
     )
 
     date_released: Mapped[datetime] = mapped_column(UTCDateTime())
-    disc: Mapped[Optional[int]]
-    custom_artwork: Mapped[Optional[str]]
-    artworks: Mapped[dict[str, str]] = mapped_column(
-        JSON,
-        default=dict
-    )
+    disc: Mapped[int | None]
+    custom_artwork: Mapped[str | None]
+    artworks: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
 
     is_copyrighted: Mapped[bool]
     copyright_status: Mapped[SongCopyrightStatus] = mapped_column(
