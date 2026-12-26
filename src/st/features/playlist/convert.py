@@ -35,7 +35,7 @@ def to_network_v2(playlist: Playlist) -> NetworkPlaylistV2:
         seconds=int(playlist.seconds),
         artworks=playlist.artworks,
         type=camelcase(playlist.type.value),  # pyright: ignore[reportArgumentType]
-        songCount=len(playlist.songs),
+        songCount=len(playlist),
         dateCreated=playlist.date_created.isoformat(),
     )
 

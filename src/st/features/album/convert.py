@@ -25,6 +25,6 @@ def to_network_v2(album: Album) -> NetworkAlbumV2:
         artworks=album.artworks,
         date=album.date and album.date.isoformat() or None,
         disc=album.disc,
-        songCount=len(album.songs),
+        songCount=len(album),
         seconds=int(album.seconds),
     )

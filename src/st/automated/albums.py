@@ -84,9 +84,7 @@ def update_albums(db: Session):
 
             album.title = create_setlist_title(date, songs)
             album.songs = songs
-            log.debug(
-                f"Updating album {album.title} with {len(album.songs)} songs."
-            )
+            log.debug(f"Updating album {album.title} with {len(album)} songs.")
         else:
             album = Album(
                 type=AlbumType.SETLIST,
@@ -95,9 +93,7 @@ def update_albums(db: Session):
                 songs=songs,
             )
             db.add(album)
-            log.debug(
-                f"Creating album {album.title} with {len(album.songs)} songs."
-            )
+            log.debug(f"Creating album {album.title} with {len(album)} songs.")
 
         album.last_updated = datetime.now(UTC)
 
@@ -114,9 +110,7 @@ def update_albums(db: Session):
 
             album.title = create_collection_title(disc)
             album.songs = songs
-            log.debug(
-                f"Updating album {album.title} with {len(album.songs)} songs."
-            )
+            log.debug(f"Updating album {album.title} with {len(album)} songs.")
         else:
             album = Album(
                 type=AlbumType.DISC,
@@ -125,9 +119,7 @@ def update_albums(db: Session):
                 songs=songs,
             )
             db.add(album)
-            log.debug(
-                f"Creating album {album.title} with {len(album.songs)} songs."
-            )
+            log.debug(f"Creating album {album.title} with {len(album)} songs.")
 
         album.last_updated = datetime.now(UTC)
 

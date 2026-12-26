@@ -11,6 +11,7 @@ def refresh_playlist_metadata(playlist: Playlist) -> None:
     playlist.artworks = {
         artwork.type: artwork.name for artwork in get_playlist_artwork(playlist)
     }
+    playlist.songCount = len(playlist.songs)
 
 
 @event.listens_for(Session, "before_flush")

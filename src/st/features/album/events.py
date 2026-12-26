@@ -11,6 +11,7 @@ def refresh_album_metadata(album: Album) -> None:
     album.artworks = {
         artwork.type: artwork.name for artwork in get_album_artwork(album)
     }
+    album.songCount = len(album.songs)
 
 
 @event.listens_for(Session, "before_flush")
