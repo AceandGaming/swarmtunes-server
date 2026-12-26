@@ -55,12 +55,17 @@ async def search(
 
 @misc_router.get("/covers/{name:path}")
 async def get_cover(
-    name: str, size: Literal["small", "medium", "large"] = Query("medium")
+    name: str,
+    size: Literal["tiny", "small", "medium", "large", "extra"] = Query(
+        "medium"
+    ),
 ):
     size_scale = {
-        "small": 64,
+        "tiny": 64,
+        "small": 160,
         "medium": 256,
-        "large": 1024,
+        "large": 512,
+        "extra": 1024,
     }.get(size, 256)
 
     path = paths.ARTWORK / f"{name}.png"
