@@ -19,7 +19,9 @@ class SongService(Service[Song]):
 
     def query(self, include_disabled=False):
         query = super().query(include_disabled)
-        return query.options(selectinload(Song.artists))
+        return query.options(
+            selectinload(Song.artists), selectinload(Song.audio_references)
+        )
 
     def create_from_metadata(
         self,
