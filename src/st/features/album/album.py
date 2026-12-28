@@ -62,3 +62,6 @@ class Album(IDObject):
 
     def __len__(self):
         return self.songCount
+
+    def __bool__(self) -> bool:
+        return True

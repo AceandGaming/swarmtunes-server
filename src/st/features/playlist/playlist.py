@@ -63,6 +63,9 @@ class Playlist(IDObject):
     def __len__(self):
         return self.songCount
 
+    def __bool__(self) -> bool:
+        return True
+
     def add_song(self, song: "Song"):
         self.songs.append(PlaylistSong(song=song))
 

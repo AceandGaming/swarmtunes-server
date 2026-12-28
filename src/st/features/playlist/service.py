@@ -71,7 +71,7 @@ class PlaylistService(Service[Playlist]):
             .first()
         )
 
-        if not playlist:
+        if playlist is None:
             playlist = Playlist(
                 title="Liked Songs",
                 type=PlaylistType.LIKED_SONGS,
