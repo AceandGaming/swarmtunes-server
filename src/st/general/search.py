@@ -72,8 +72,10 @@ def song_search_objects(
     songs: list[Song],
 ) -> list[SearchObject]:
     objects = []
+
+    now = datetime.now(UTC)
     for song in songs:
-        date_bias = (song.date_released - datetime.now(UTC)).days * 0.001
+        date_bias = (song.date_released - now).days * 0.001
 
         objects.append(SearchObject(song.id, normalise(song.title), date_bias))
         for artist in song.artists:
