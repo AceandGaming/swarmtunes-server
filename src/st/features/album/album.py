@@ -8,9 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from st.abstract.id_object import IDObject
 from st.database.relationships import album_songs
 from st.database.types import StringValueEnum, UTCDateTime
-
-if TYPE_CHECKING:
-    from st.features.song import Song
+from st.features.song.song import Song
 
 
 class AlbumType(StrEnum):
