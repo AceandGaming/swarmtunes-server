@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     playlist_max_name_length: int
     user_max_playlists: int
     daily_max_signups_per_ip: int
+    search_cache_ttl_minutes: int = 15
 
     log_level: str
 

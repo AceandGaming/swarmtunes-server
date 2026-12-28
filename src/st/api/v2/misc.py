@@ -1,8 +1,6 @@
 from datetime import timedelta
-from threading import RLock
 from typing import Literal
 
-from cachetools import TTLCache
 from fastapi import APIRouter, Depends, Query, UploadFile
 from fastapi.responses import FileResponse
 
@@ -15,13 +13,11 @@ from st.features.song import (
 from st.general.export import export_artwork
 from st.general.search import SearchObject, song_search_objects
 from st.general.search import search as search_objects
+from st.general.search_cache import search_cache, search_cache_lock
 
 from .shared import APIException, admin_required
 
 misc_router = APIRouter()
-
-search_cache = TTLCache(maxsize=100, ttl=timedelta(minutes=15).total_seconds())
-search_cache_lock = RLock()
 
 
 def get_search_objects(service) -> list[SearchObject]:
