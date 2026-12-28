@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from st.features.song import Song
@@ -51,7 +52,7 @@ def search(objects: list[SearchObject], query: str) -> list[SearchObject]:
         dist = get_distance(obj.value, query)
         sizediff = abs(len(query) - len(obj.value))
 
-        total = dist * 1 + sizediff * 0.1 - obj.bias
+        total = dist * 1 + sizediff * 0.08 - obj.bias
         results.append((total, obj))
 
     results.sort(key=lambda x: x[0])
@@ -72,10 +73,14 @@ def song_search_objects(
 ) -> list[SearchObject]:
     objects = []
     for song in songs:
-        objects.append(SearchObject(song.id, normalise(song.title)))
+        date_bias = (song.date_released - datetime.now(UTC)).days * 0.001
+
+        objects.append(SearchObject(song.id, normalise(song.title), date_bias))
         for artist in song.artists:
             objects.append(
-                SearchObject(song.id, normalise(artist.name), bias=-0.5)
+                SearchObject(
+                    song.id, normalise(artist.name), bias=date_bias - 0.5
+                )
             )
 
     return objects
